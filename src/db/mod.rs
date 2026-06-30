@@ -22,10 +22,35 @@ pub async fn create_client_connection(
     // Attempt to authenticate if specified
     if let (Some(username), Some(password)) = (username, password) {
         debug!("Attempting authentication with username: {}", username);
-        instance
-            .signin(Root { username, password })
-            .await
-            .map_err(|e| anyhow!(e.to_string()))?;
+        match (namespace, database) {
+            (Some(ns), Some(db)) => {
+                instance
+                    .signin(surrealdb::opt::auth::Database {
+                        namespace: ns.to_string(),
+                        database: db.to_string(),
+                        username: username.to_string(),
+                        password: password.to_string(),
+                    })
+                    .await
+                    .map_err(|e| anyhow!(e.to_string()))?;
+            }
+            (Some(ns), None) => {
+                instance
+                    .signin(surrealdb::opt::auth::Namespace {
+                        namespace: ns.to_string(),
+                        username: username.to_string(),
+                        password: password.to_string(),
+                    })
+                    .await
+                    .map_err(|e| anyhow!(e.to_string()))?;
+            }
+            _ => {
+                instance
+                    .signin(Root { username: username.to_string(), password: password.to_string() })
+                    .await
+                    .map_err(|e| anyhow!(e.to_string()))?;
+            }
+        }
         debug!("Authentication successful");
     } else {
         debug!("No authentication credentials provided");

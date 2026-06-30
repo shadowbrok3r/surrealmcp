@@ -42,17 +42,17 @@ impl PromptGenerator for DatabaseQueryAssistant {
                 description: Some(
                     "The type of query (SELECT, CREATE, UPDATE, DELETE, etc.)".to_string(),
                 ),
-                required: Some(true),
+                required: Some(true), title: None,
             },
             PromptArgument {
                 name: "table_name".to_string(),
                 description: Some("The table name to query".to_string()),
-                required: Some(false),
+                required: Some(false), title: None,
             },
             PromptArgument {
                 name: "requirements".to_string(),
                 description: Some("Specific requirements or constraints for the query".to_string()),
-                required: Some(false),
+                required: Some(false), title: None,
             },
         ]
     }
@@ -117,17 +117,17 @@ impl PromptGenerator for DataModelingExpert {
             PromptArgument {
                 name: "use_case".to_string(),
                 description: Some("The use case or application domain (e.g., social network, e-commerce, analytics)".to_string()),
-                required: Some(true),
+                required: Some(true), title: None,
             },
             PromptArgument {
                 name: "data_types".to_string(),
                 description: Some("The types of data to be stored (users, posts, transactions, etc.)".to_string()),
-                required: Some(false),
+                required: Some(false), title: None,
             },
             PromptArgument {
                 name: "scale_requirements".to_string(),
                 description: Some("Scale requirements (small, medium, large, enterprise)".to_string()),
-                required: Some(false),
+                required: Some(false), title: None,
             },
         ]
     }
@@ -188,14 +188,14 @@ impl PromptGenerator for SurrealQlGuide {
                 description: Some(
                     "Brief description of what you need to do in SurrealQL".to_string(),
                 ),
-                required: Some(false),
+                required: Some(false), title: None,
             },
             PromptArgument {
                 name: "schema".to_string(),
                 description: Some(
                     "Optional schema or table context relevant to the task".to_string(),
                 ),
-                required: Some(false),
+                required: Some(false), title: None,
             },
         ]
     }
@@ -284,6 +284,8 @@ pub fn list_prompts() -> Vec<Prompt> {
             name: generator.name().to_string(),
             description: Some(generator.description().to_string()),
             arguments: Some(generator.arguments()),
+            title: None,
+            icons: None,
         })
         .collect()
 }

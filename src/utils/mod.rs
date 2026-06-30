@@ -1,4 +1,3 @@
-use std::str::FromStr;
 
 /// Generate a unique connection ID
 pub fn generate_connection_id() -> String {
@@ -60,11 +59,11 @@ pub fn format_duration(duration: std::time::Duration) -> String {
 pub fn convert_json_to_surreal(
     value: impl Into<serde_json::Value>,
     name: &str,
-) -> Result<surrealdb::Value, String> {
+) -> Result<surrealdb::types::Value, String> {
     // Ensure the value is a JSON value
     let json_value = value.into();
     // Convert the JSON value to a SurrealQL Value
-    surrealdb::Value::from_str(&json_value.to_string())
+    surrealdb::parse::value(&json_value.to_string())
         .map_err(|e| format!("Failed to convert parameter '{name}': {e}"))
 }
 
@@ -76,8 +75,8 @@ pub fn convert_json_to_surreal(
 /// # Arguments
 /// * `value` - A vector of strings to parse
 pub fn parse_target(value: String) -> Result<String, String> {
-    match surrealdb::Value::from_str(&value) {
-        Ok(val) => Ok(val.to_string()),
+    match surrealdb::parse::value(&value) {
+        Ok(_) => Ok(value),
         Err(e) => Err(format!("Failed to parse SurrealQL Value {value}: {e}")),
     }
 }
@@ -94,9 +93,9 @@ pub fn parse_targets(values: Vec<String>) -> Result<String, String> {
     let mut items = Vec::new();
     // Iterate over the input values
     for val in values {
-        match surrealdb::Value::from_str(&val) {
-            Ok(val) => {
-                items.push(val.to_string());
+        match surrealdb::parse::value(&val) {
+            Ok(_) => {
+                items.push(val.clone());
             }
             Err(e) => {
                 return Err(format!("Failed to parse SurrealQL Value {val}: {e}"));
