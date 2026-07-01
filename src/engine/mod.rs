@@ -24,11 +24,27 @@ pub struct Response {
 
 impl Response {
     /// Convert the response to an MCP Tool Result
-    pub fn to_mcp_result(&self) -> Result<rmcp::model::CallToolResult, rmcp::ErrorData> {
-        if let Some(res) = &self.result {
-            Ok(rmcp::model::CallToolResult::success(vec![Content::text(
-                format!("{res:?}"),
-            )]))
+    pub fn to_mcp_result(&mut self) -> Result<rmcp::model::CallToolResult, rmcp::ErrorData> {
+        if let Some(res) = self.result.as_mut() {
+            // Convert each statement result into idiomatic JSON (record ids/dates -> strings)
+            let n = res.num_statements();
+            let mut statements: Vec<serde_json::Value> = Vec::with_capacity(n);
+            for i in 0..n {
+                let value = match res.take::<Value>(i) {
+                    Ok(v) => v.into_json_value(),
+                    Err(e) => serde_json::json!({ "error": e.to_string() }),
+                };
+                statements.push(value);
+            }
+            // Single-statement queries return the value directly; multi-statement return an array
+            let json = if statements.len() == 1 {
+                statements.into_iter().next().unwrap()
+            } else {
+                serde_json::Value::Array(statements)
+            };
+            let text = serde_json::to_string(&json)
+                .unwrap_or_else(|e| format!("failed to serialize result as JSON: {e}"));
+            Ok(rmcp::model::CallToolResult::success(vec![Content::text(text)]))
         } else {
             let error_msg = self
                 .error
