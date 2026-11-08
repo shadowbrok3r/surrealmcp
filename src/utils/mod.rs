@@ -109,6 +109,7 @@ pub fn parse_targets(values: Vec<String>) -> Result<String, String> {
 mod tests {
     use super::*;
     use serde_json::json;
+    use surrealdb::types::ToSql;
 
     #[test]
     fn test_convert_json_to_surreal_with_object() {
@@ -118,7 +119,7 @@ mod tests {
         let val = result.unwrap();
         // Convert back to string to verify the content
         println!("val: {val:?}");
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("Alice"));
         assert!(val_str.contains("30"));
         assert!(val_str.contains("true"));
@@ -130,7 +131,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "numbers");
         assert!(result.is_ok());
         let val = result.unwrap();
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("1"));
         assert!(val_str.contains("2"));
         assert!(val_str.contains("3"));
@@ -143,7 +144,7 @@ mod tests {
         let result = convert_json_to_surreal(string_val, "table");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "'table_name'");
+        assert_eq!(val.to_sql(), "'table_name'");
     }
 
     #[test]
@@ -152,7 +153,7 @@ mod tests {
         let result = convert_json_to_surreal(number_val, "count");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "42");
+        assert_eq!(val.to_sql(), "42");
     }
 
     #[test]
@@ -161,7 +162,7 @@ mod tests {
         let result = convert_json_to_surreal(bool_val, "flag");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "true");
+        assert_eq!(val.to_sql(), "true");
     }
 
     #[test]
@@ -170,7 +171,7 @@ mod tests {
         let result = convert_json_to_surreal(null_val, "empty");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "NULL");
+        assert_eq!(val.to_sql(), "NULL");
     }
 
     #[test]
@@ -179,7 +180,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "empty_obj");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "{  }");
+        assert_eq!(val.to_sql(), "{  }");
     }
 
     #[test]
@@ -196,7 +197,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "nested_data");
         assert!(result.is_ok());
         let val = result.unwrap();
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("Bob"));
         assert!(val_str.contains("123 Main St"));
         assert!(val_str.contains("Anytown"));
@@ -208,7 +209,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "empty_arr");
         assert!(result.is_ok());
         let val = result.unwrap();
-        assert_eq!(val.to_string(), "[]");
+        assert_eq!(val.to_sql(), "[]");
     }
 
     #[test]
@@ -217,7 +218,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "special");
         assert!(result.is_ok());
         let val = result.unwrap();
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("Hello"));
         assert!(val_str.contains("World"));
     }
@@ -228,7 +229,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "unicode");
         assert!(result.is_ok());
         let val = result.unwrap();
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("Hello"));
         assert!(val_str.contains("世界"));
     }
@@ -246,7 +247,7 @@ mod tests {
         let result = convert_json_to_surreal(json_val, "mixed");
         assert!(result.is_ok());
         let val = result.unwrap();
-        let val_str = val.to_string();
+        let val_str = val.to_sql();
         assert!(val_str.contains("hello"));
         assert!(val_str.contains("42"));
         assert!(val_str.contains("false"));
@@ -267,7 +268,7 @@ mod tests {
         // The current implementation might not fail on this input, so let's check if it succeeds
         // and if so, verify the output format instead
         if let Ok(val) = result {
-            let val_str = val.to_string();
+            let val_str = val.to_sql();
             assert_eq!(val_str, "'invalid json {'");
         } else {
             let error = result.unwrap_err();
